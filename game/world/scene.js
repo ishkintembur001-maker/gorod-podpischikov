@@ -119,7 +119,22 @@ const PEOPLE=[
  {n:'damir97209',txt:'особняк и две лошади 🐎',c:14,r:5,set:{fl:3,wall:'beige',roof:'brown',f:['horses','garden'],an:{horse:2}}},
  {n:'aziza311218',txt:'3 этажа · Mercedes · забор · флаг Казахстана',c:21,r:5,set:{fl:3,roof:'blue',f:['garden','flowers']},flag:'kz',carC:'#c8ccd2'},
  {n:'toktosunova_saida',txt:'особняк · алабай · бассейн · BMW',c:22,r:5,set:{fl:3,wall:'white',roof:'black',f:['pool','dogs'],an:{dog:1}},carC:'#111111'},
- {n:'nikita_kokoskeriya',txt:'большой особняк · BMW · бассейн',c:23,r:5,set:{fl:3,wall:'white',roof:'blue',f:['pool','garden']},carC:'#1c69d4'}];
+ {n:'nikita_kokoskeriya',txt:'большой особняк · BMW · бассейн',c:23,r:5,set:{fl:3,wall:'white',roof:'blue',f:['pool','garden']},carC:'#1c69d4'},
+ {n:'ff_firdavs_yt',txt:'уютный дом',c:24,r:5,set:{fl:2,roof:'blue',f:['garden']}},
+ {n:'almazbekova2411aa',txt:'особняк — просила 6 раз!',c:25,r:5,set:{fl:3,wall:'pink',roof:'pink',f:['flowers','garden']}},
+ {n:'aidin95404',txt:'особняк',c:26,r:5,set:{fl:3,wall:'white',roof:'green',f:['garden']}},
+ {n:'gusein3020',txt:'дом с флагом Дагестана и машиной',c:27,r:5,set:{fl:2,roof:'red',f:['garden']},flag:'dag',carC:'#222222'},
+ {n:'hamdievv.77',txt:'дом с Приорой 🚗',c:28,r:5,set:{fl:2,roof:'gray',f:['garden']},carC:'#e8e8e8'},
+ {n:'atom_.tj',txt:'дом — «я всё сделал»',c:29,r:5,set:{fl:2,roof:'orange',f:['flowers']}},
+ {n:'ngaj.ohn',txt:'свой дом',c:30,r:5,set:{fl:2,roof:'brown',f:['garden']}},
+ {n:'ai_kun_2025',txt:'особняк · бассейн · Lamborghini · розовые цветы',c:31,r:5,set:{fl:3,wall:'white',roof:'pink',f:['pool','flowers']},carC:'#ffcc00'},
+ {n:'che__10k',txt:'золотой особняк ✨',c:32,r:5,set:{fl:3,wall:'yellow',roof:'gold',f:['garden']}},
+ {n:'the_krysword',txt:'особняк · флаг Таджикистана · Lamborghini',c:33,r:5,set:{fl:3,wall:'white',roof:'green',f:['garden']},flag:'tj',carC:'#3aa84a'},
+ {n:'leo_girl_cat',txt:'2 этажа · игрушки во дворе',c:34,r:5,set:{fl:2,wall:'orange',roof:'orange',f:['playground','flowers']}},
+ {n:'g_ritsenko_kari',txt:'розовый особняк Hello Kitty 🎀',c:35,r:5,set:{fl:3,wall:'pink',roof:'red',f:['flowers','garden']}},
+ {n:'khakirovamariana5',txt:'дом для Марата',c:0,r:6,set:{fl:2,roof:'blue',f:['garden']}},
+ {n:'elima46078',txt:'особняк и большой BMW',c:1,r:6,set:{fl:3,wall:'white',roof:'black',f:['garden']},carC:'#1c69d4'},
+ {n:'dizain.nurgul',txt:'дом с флагом Кыргызстана и BMW',c:2,r:6,set:{fl:2,roof:'red',f:['flowers']},flag:'kg',carC:'#111111'}];
 const SHOW=['ramazan__179','temburhan','kamila_vekua','sumaia09072015','baatyr6700','mekenovaanel','viktoriia97117','polli_2903','nurbekovnaii_','susedmichal'].map(n=>PEOPLE.find(p=>p.n===n));SHOW[2].txt='снова с нами! золотая крыша 👑';
 try{const j=await fetch('/api/res').then(r=>r.json());for(const x of (j.res||[]))if(!window.RESIDENTS.find(q=>q.n===x.n))window.RESIDENTS.push({n:x.n,g:'m',fl:1,z:'any',f:[],roof:'',wall:'',friend:'',an:{},cc:''})}catch(e){}
 for(const p of [...P23,...PEOPLE]){const r=window.RESIDENTS.find(q=>q.n===p.n);if(r)Object.assign(r,{an:{}},p.set);else window.RESIDENTS.push({n:p.n,g:'m',roof:'',wall:'',friend:'',an:{},cc:'',z:'any',...p.set})}
