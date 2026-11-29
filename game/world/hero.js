@@ -65,6 +65,13 @@ async function buildHair(L) { const id = hairOf(L), H0 = HAIRS[id] || HAIRS[0], 
   if (ex === 'mohawk') { add(new THREE.BoxGeometry(.22, .16, 1), 0, 1, -.02); for (let i = 0; i < 6; i++) add(new THREE.ConeGeometry(.13, .5, 6), 0, 1.22, -.42 + i * .17, -.35 + i * .12, 0, 0) }
   if (ex === 'afro') add(new THREE.IcosahedronGeometry(.68, 2), 0, .76, -.2, 0, 0, 0, 1.05, .95, 1);
   return g }
+const HJC = { hijab: '#f4f1ea', hijab_b: '#1e1e24', hijab_p: '#e88aa8', hijab_g: '#3a7a5a', hijab_n: '#2a3a66', hijab_s: '#c8a87a' };
+function hijab(L) { const g = new THREE.Group(), c = HJC[L.ac] || HJC.hijab, mt = new THREE.MeshStandardMaterial({ color: c, roughness: .85, side: THREE.DoubleSide }), mt2 = new THREE.MeshStandardMaterial({ color: new THREE.Color(c).multiplyScalar(.82), roughness: .85 });
+  const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(sx, sy, sz); o.castShadow = true; g.add(o); return o };
+  add(new THREE.SphereGeometry(1, 30, 20, 0, Math.PI * 2, .74, Math.PI - .74), mt, 0, .44, -.04, Math.PI / 2, 0, 0, .66, .68, .72);
+  add(new THREE.CylinderGeometry(.5, .62, .4, 26, 1, true), mt, 0, -.18, -.04);
+  const rim = add(new THREE.TorusGeometry(.445, .035, 8, 30), mt2, 0, .44, .44, 0, 0, 0, 1, 1.05, 1);
+  return g }
 const FTX = {};
 function faceTex(L) { const ec = L.ec || '#4a2a14', fe = L.fe | 0, fem = L.g === 'f', key = [ec, fe, fem, L.hc, L.sk].join(); if (FTX[key]) return FTX[key];
   const W = 256, H = 184, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.lineCap = 'round';
@@ -267,7 +274,7 @@ export function makeHero(look = {}, me = true) {
   g.userData = { legs: [dummy(), dummy()], arms: [dummy(), dummy()], head: dummy(), ring, ph, anim: 'Idle', seatH: 1.31 };
   preload(L).then(gl => {
     if (!gl) return; const model = skClone(gl.scene); let hasHat = false; gl.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (/hat/i.test(m.name || '')) hasHat = true });
-    const plain = !L.fox && !L.gnome; L.__face = plain; L.__cust = plain && !hasHat && !(L.ah && L.ah !== 'ah_hood' && L.__m !== 'city'); recolor(model, L);
+    const plain = !L.fox && !L.gnome; L.__face = plain; const hij = /^hijab/.test(L.ac || ''); L.__cust = plain && (hij || !hasHat) && !(L.ah && L.ah !== 'ah_hood' && L.__m !== 'city'); recolor(model, L);
     const bx = new THREE.Box3().setFromObject(model), h = bx.max.y - bx.min.y || 1, sc = H / h; model.scale.setScalar(sc); model.position.y = -bx.min.y * sc;
     g.remove(ph); g.add(model);
     const mix = new THREE.AnimationMixer(model), acts = {}; for (const c of gl.animations) acts[c.name] = mix.clipAction(c);
@@ -276,7 +283,7 @@ export function makeHero(look = {}, me = true) {
     let head = null; model.traverse(o => { if (o.isBone && /^head$/i.test(o.name)) head = o });
     const ws = new THREE.Vector3(); model.updateMatrixWorld(true);
     if (head && L.__face) head.add(faceMesh(L));
-    if (head && L.__cust) buildHair(L).then(h => { if (h.children.length) head.add(h) });
+    if (head && L.__cust) { if (/^hijab/.test(L.ac || '')) head.add(hijab(L)); else buildHair(L).then(h => { if (h.children.length) head.add(h) }) }
     if (head && (L.ac || L.fc || L.ah)) { const a = accessory(L); head.getWorldScale(ws); a.scale.setScalar(1 / ws.x); a.position.y = .7 / ws.y; head.add(a) }
     let torso = null; model.traverse(o => { if (o.isBone && /^(torso|chest|spine2?)$/i.test(o.name) && !torso) torso = o });
     if (torso && (L.cl || L.sd)) { const ag = advBack(L); torso.getWorldScale(ws); ag.scale.setScalar(1 / ws.x); ag.position.y = .5 / ws.y; torso.add(ag) }
