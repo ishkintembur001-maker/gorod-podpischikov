@@ -47,7 +47,47 @@ const LOADER = new GLTFLoader(); LOADER.setMeshoptDecoder(MeshoptDecoder);
 const BASE = new URL('./models/', import.meta.url).href, CACHE = {}, MIXERS = new Set(), H = 3.6;
 const VAR = { m: ['Casual_Male', 'Casual2_Male', 'Casual3_Male', 'Casual_Bald', 'Casual2_Male'], f: ['Casual_Female', 'Casual2_Female', 'Casual_Female', 'Casual2_Female', 'Casual_Female'] };
 const OUT = { doctor: { m: 'Doctor_Male_Young', f: 'Doctor_Female_Young' }, worker: { m: 'Worker_Male', f: 'Worker_Female' }, classic: { m: 'OldClassy_Male', f: 'OldClassy_Female' }, suit: { m: 'Suit_Male', f: 'Suit_Female' } };
-const varOf = L => { const g = L.g === 'f' ? 'f' : 'm'; return OUT[L.ot] ? OUT[L.ot][g] : (VAR[g][L.hs | 0] || 'Casual_Male') };
+const CV = { m: ['Casual_Male', 'Casual2_Male', 'Casual3_Male', 'Casual_Bald'], f: ['Casual_Female', 'Casual2_Female'] };
+const cvOf = L => { const g = L.g === 'f' ? 'f' : 'm'; if (L.hv >= 2) return CV[g][L.cv | 0] || CV[g][0]; return VAR[g][L.hs | 0] || CV[g][0] };
+const varOf = L => { const g = L.g === 'f' ? 'f' : 'm'; return OUT[L.ot] ? OUT[L.ot][g] : cvOf(L) };
+// ===== причёски и лица =====
+export const HAIRS = [['Casual_Male', 'Классика'], ['Casual2_Male', 'Чубчик'], ['Casual3_Male', 'Короткая'], ['', 'Лысый'], ['Casual_Female', 'Длинные'], ['Casual2_Female', 'Волна'], ['Doctor_Female_Young', 'Пучок'], ['OldClassy_Female', 'Каре'], ['OldClassy_Male', 'Пробор и усы'], ['Worker_Female', 'Косичка'], ['Casual3_Male', 'Хвост', 'pony'], ['Casual3_Male', 'Два пучка', 'buns'], ['', 'Ирокез', 'mohawk'], ['', 'Афро', 'afro']];
+export const hairOf = L => { if (L.hv >= 2) return L.hs | 0; const h = L.hs | 0; return L.g === 'f' ? [4, 5, 4, 5, 4][h] ?? 4 : [0, 1, 2, 3, 1][h] ?? 0 };
+let HAIRJ = null; const HGEO = {};
+function hairData() { return HAIRJ || (HAIRJ = fetch(new URL('./hair.json', import.meta.url).href).then(r => r.json()).catch(() => ({}))) }
+function hairGeo(J, k) { if (HGEO[k]) return HGEO[k]; const d = J[k]; if (!d) return null; const b64 = x => Uint8Array.from(atob(x), c => c.charCodeAt(0)).buffer; const P = new Int16Array(b64(d[0])), I = new Uint16Array(b64(d[1])); const f = new Float32Array(P.length); for (let i = 0; i < P.length; i++) f[i] = P[i] / 1000; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(f, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeVertexNormals(); return HGEO[k] = g }
+async function buildHair(L) { const id = hairOf(L), H0 = HAIRS[id] || HAIRS[0], g = new THREE.Group(); const hm = new THREE.MeshStandardMaterial({ color: L.hc, roughness: .8, flatShading: true });
+  const add = (geo, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, hm); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.set(sx, sy, sz); m.castShadow = true; g.add(m); return m };
+  if (H0[0]) { const J = await hairData(), geo = hairGeo(J, H0[0]); if (geo) add(geo, 0, 0, 0) }
+  const ex = H0[2];
+  if (ex === 'pony') { add(new THREE.SphereGeometry(.17, 10, 8), 0, .72, -.55); add(new THREE.CapsuleGeometry(.13, .55, 4, 10), 0, .38, -.7, .35, 0, 0); add(new THREE.TorusGeometry(.12, .04, 6, 12), 0, .66, -.6, 1.2, 0, 0) }
+  if (ex === 'buns') for (const sx of [-1, 1]) add(new THREE.IcosahedronGeometry(.22, 1), sx * .36, .98, -.12);
+  if (ex === 'mohawk') { add(new THREE.BoxGeometry(.22, .16, 1), 0, 1, -.02); for (let i = 0; i < 6; i++) add(new THREE.ConeGeometry(.13, .5, 6), 0, 1.22, -.42 + i * .17, -.35 + i * .12, 0, 0) }
+  if (ex === 'afro') add(new THREE.IcosahedronGeometry(.68, 2), 0, .76, -.2, 0, 0, 0, 1.05, .95, 1);
+  return g }
+const FTX = {};
+function faceTex(L) { const ec = L.ec || '#4a2a14', fe = L.fe | 0, fem = L.g === 'f', key = [ec, fe, fem, L.hc, L.sk].join(); if (FTX[key]) return FTX[key];
+  const W = 256, H = 184, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.lineCap = 'round';
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; r = Math.round(r * k); g = Math.round(g * k); b = Math.round(b * k); return `rgb(${Math.min(255, r)},${Math.min(255, g)},${Math.min(255, b)})` };
+  // румянец
+  x.fillStyle = 'rgba(255,110,120,' + (fe === 3 || fem ? .38 : .18) + ')'; for (const sx of [-1, 1]) { x.beginPath(); x.ellipse(128 + sx * 78, 120, 20, 11, 0, 0, 7); x.fill() }
+  for (const sx of [-1, 1]) { const cx = 128 + sx * 50, cy = 90;
+    if (fe === 2) { // крутой: прищур
+      x.fillStyle = '#fff'; x.beginPath(); x.ellipse(cx, cy + 4, 20, 13, 0, 0, 7); x.fill(); x.fillStyle = ec; x.beginPath(); x.arc(cx + sx * 2, cy + 5, 11, 0, 7); x.fill(); x.fillStyle = '#111'; x.beginPath(); x.arc(cx + sx * 2, cy + 5, 6, 0, 7); x.fill(); x.fillStyle = shade(L.sk, .9); x.fillRect(cx - 24, cy - 16, 48, 14) }
+    else if (fe === 1) { // радость: дуги
+      x.strokeStyle = '#2a1a14'; x.lineWidth = 7; x.beginPath(); x.arc(cx, cy + 10, 16, Math.PI * 1.1, Math.PI * 1.9); x.stroke() }
+    else { x.fillStyle = '#fff'; x.beginPath(); x.ellipse(cx, cy, 19, 23, 0, 0, 7); x.fill(); x.fillStyle = ec; x.beginPath(); x.arc(cx + sx * 1, cy + 3, 13, 0, 7); x.fill(); x.fillStyle = '#120a08'; x.beginPath(); x.arc(cx + sx * 1, cy + 4, 7, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(cx - 4, cy - 4, 4.5, 0, 7); x.fill(); x.beginPath(); x.arc(cx + 5, cy + 8, 2, 0, 7); x.fill();
+      x.strokeStyle = 'rgba(30,15,10,.85)'; x.lineWidth = 3; x.beginPath(); x.ellipse(cx, cy, 19, 23, 0, Math.PI * 1.05, Math.PI * 1.95); x.stroke();
+      if (fem || fe === 3) { x.lineWidth = 3.5; for (const t of [0, .5, 1]) { const a = Math.PI * (1.2 + t * .6), px = cx + Math.cos(a) * 19, py = cy + Math.sin(a) * 23; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * 8 + sx * 3, py + Math.sin(a) * 8); x.stroke() } } }
+    // брови
+    x.strokeStyle = shade(L.hc, .85); x.lineWidth = fem ? 6 : 9; x.beginPath(); const by = fe === 2 ? 58 : 50; x.moveTo(cx - sx * 18, by + (fe === 2 ? -2 : 4)); x.quadraticCurveTo(cx, by - 6, cx + sx * 18, by + (fe === 2 ? 6 : 2)); x.stroke() }
+  // нос
+  x.strokeStyle = shade(L.sk, .72); x.lineWidth = 4; x.beginPath(); x.arc(128, 122, 6, Math.PI * .15, Math.PI * .85); x.stroke();
+  // рот
+  if (fe === 1) { x.fillStyle = '#6a1a1a'; x.beginPath(); x.moveTo(104, 140); x.quadraticCurveTo(128, 178, 152, 140); x.closePath(); x.fill(); x.fillStyle = '#fff'; x.fillRect(110, 140, 36, 6); x.fillStyle = '#ff7a8a'; x.beginPath(); x.ellipse(128, 160, 12, 6, 0, 0, 7); x.fill() }
+  else { x.strokeStyle = fem ? '#c8505a' : '#7a3a34'; x.lineWidth = fem ? 6 : 5; x.beginPath(); if (fe === 2) { x.moveTo(112, 150); x.quadraticCurveTo(132, 156, 148, 144) } else { x.moveTo(108, 144); x.quadraticCurveTo(128, 162, 148, 144) } x.stroke() }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return FTX[key] = t }
+function faceMesh(L) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.84, .6), new THREE.MeshStandardMaterial({ map: faceTex(L), transparent: true, roughness: .6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(0, .42, .503); m.renderOrder = 2; return m }
 function loadVar(name) { return CACHE[name] || (CACHE[name] = new Promise((res, rej) => LOADER.load(BASE + name + '.glb', res, undefined, rej))) }
 const CS = { cs_fox: { fox: 1, ot: '', sk: '#d86a2a', hc: '#c85a1a', sh: '#3a6a2a', pa: '#2a2a1a' }, cs_gnome: { gnome: 1, ot: '', hat: '#3a6aa8', bc: '#e8e0d0', sh: '#6a3a1a', pa: '#2a2a1a', sk: '#e0a880' }, cs_miner: { ot: '', ac: 'cap', sh: '#e0a020', pa: '#3a3a4a' }, cs_ranger: { ot: '', ac: 'cowboy', sh: '#3a5a2a', pa: '#2a3a2a', hc: '#3a2a1a' }, cs_bandit: { ot: '', ac: 'cowboy', sh: '#2a2a2a', pa: '#3a2a1a', mask: '#8a1a1a' }, cs_foxking: { fox: 1, ot: '', sk: '#e8862a', hc: '#ffffff', sh: '#7a1a2a', pa: '#3a1a10', ac: 'crown' }, cs_gnomeking: { gnome: 1, ot: '', hat: '#ffcc40', bc: '#ffffff', sh: '#8a1a1a', pa: '#3a2a1a', sk: '#e0a880', au: 'aura_gold' }, cs_ataman: { ot: '', ac: 'cowboy', sh: '#111111', pa: '#1a1010', hc: '#111111', mask: '#111111', au: 'aura_fire' }, cs_ice: { ot: '', sh: '#bfe8ff', pa: '#6aa8d8', hc: '#e8f8ff', ar: 'ar_chain', au: 'aura_snow' }, cs_knight: { ot: '', ar: 'ar_plate', ac: 'viking', sh: '#5a6a8a', pa: '#3a3a4a' }, cs_shadow: { ot: '', sh: '#1a1a2a', pa: '#111118', hc: '#111111', mask: '#1a1a2a', au: 'aura_water' } };
 const ADVS = ['ar', 'cw', 'ah', 'cl', 'sd'], CITYS = ['ac', 'fc', 'bk', 'fl'];
@@ -57,8 +97,8 @@ const lookOf = look => { const L = { ...DEF, ...(look || {}) }; if (CS[L.cs]) Ob
 export function preload(look) { const L = lookOf(look); return loadVar(varOf(L)).catch(() => null) }
 const OUTC = { sport: ['#e8433a', '#1a1a1a'], denim: ['#3a6ab8', '#24345a'], winter: ['#f2f2f2', '#3a3a4a'], track: ['#2bb24c', '#1a4a2a'], goldfit: ['#d8a83a', '#1a1a1a'], pinky: ['#ff7aa8', '#f4f4f4'], allblack: ['#1a1a1a', '#1a1a1a'], navy: ['#1f3f8a', '#e8e8e8'] };
 function recolor(model, L0) { const L = OUTC[L0.ot] ? { ...L0, sh: OUTC[L0.ot][0], pa: OUTC[L0.ot][1] } : L0; const full = !OUT[L.ot];
-  model.traverse(o => { if (!o.isMesh) return; o.castShadow = true; if (o.geometry && !o.geometry.userData.bsx) { o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere) o.geometry.boundingSphere.radius *= 1.8; o.geometry.userData.bsx = 1 } o.frustumCulled = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; if (L0.ah && L0.ah !== 'ah_hood' && L0.__m !== 'city' && ms.every(m => /hair/i.test(m.name || ''))) o.visible = false;
-    const nm = ms.map(m => { const c = m.clone(), n = (m.name || '').toLowerCase(); if (/skin/.test(n)) c.color.set(L.sk); else if (/hair|beard|eyebrow/.test(n)) c.color.set(L.hc); else if (full && /shirt|top|jacket|hood|coat|vest|dress/.test(n)) c.color.set(L.sh); else if (full && /pant|trouser|jean|short|skirt|leg/.test(n)) c.color.set(L.pa); c.roughness = .75; c.metalness = 0; return c });
+  model.traverse(o => { if (!o.isMesh) return; o.castShadow = true; if (o.geometry && !o.geometry.userData.bsx) { o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere) o.geometry.boundingSphere.radius *= 1.8; o.geometry.userData.bsx = 1 } o.frustumCulled = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; if (L0.ah && L0.ah !== 'ah_hood' && L0.__m !== 'city' && ms.every(m => /hair/i.test(m.name || ''))) o.visible = false; if (L0.__cust && ms.every(m => /hair/i.test(m.name || ''))) o.visible = false;
+    const nm = ms.map(m => { const c = m.clone(), n = (m.name || '').toLowerCase(); if (n === 'face' && L0.__face) c.visible = false; if (/skin/.test(n)) c.color.set(L.sk); else if (/hair|beard|eyebrow/.test(n)) c.color.set(L.hc); else if (full && /shirt|top|jacket|hood|coat|vest|dress/.test(n)) c.color.set(L.sh); else if (full && /pant|trouser|jean|short|skirt|leg/.test(n)) c.color.set(L.pa); c.roughness = .75; c.metalness = 0; return c });
     o.material = Array.isArray(o.material) ? nm : nm[0] });
 }
 function advBack(L) { const g = new THREE.Group(), M2 = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .6, ...o });
@@ -226,7 +266,8 @@ export function makeHero(look = {}, me = true) {
   const ph = makeBlocky(L, me); ph.remove(ph.userData.ring); g.add(ph);
   g.userData = { legs: [dummy(), dummy()], arms: [dummy(), dummy()], head: dummy(), ring, ph, anim: 'Idle', seatH: 1.31 };
   preload(L).then(gl => {
-    if (!gl) return; const model = skClone(gl.scene); recolor(model, L);
+    if (!gl) return; const model = skClone(gl.scene); let hasHat = false; gl.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (/hat/i.test(m.name || '')) hasHat = true });
+    const plain = !L.fox && !L.gnome; L.__face = plain; L.__cust = plain && !hasHat && !(L.ah && L.ah !== 'ah_hood' && L.__m !== 'city'); recolor(model, L);
     const bx = new THREE.Box3().setFromObject(model), h = bx.max.y - bx.min.y || 1, sc = H / h; model.scale.setScalar(sc); model.position.y = -bx.min.y * sc;
     g.remove(ph); g.add(model);
     const mix = new THREE.AnimationMixer(model), acts = {}; for (const c of gl.animations) acts[c.name] = mix.clipAction(c);
@@ -234,6 +275,8 @@ export function makeHero(look = {}, me = true) {
     let seatH = 1.31; const sd = acts.SitDown; if (sd) { sd.play(); sd.time = sd.getClip().duration - .01; mix.update(0); model.updateMatrixWorld(true); let hips = null; model.traverse(o => { if (o.isBone && /^hips/i.test(o.name)) hips = o }); if (hips) { const v = new THREE.Vector3(); hips.getWorldPosition(v); seatH = v.y - g.position.y - .12 } sd.stop() }
     let head = null; model.traverse(o => { if (o.isBone && /^head$/i.test(o.name)) head = o });
     const ws = new THREE.Vector3(); model.updateMatrixWorld(true);
+    if (head && L.__face) head.add(faceMesh(L));
+    if (head && L.__cust) buildHair(L).then(h => { if (h.children.length) head.add(h) });
     if (head && (L.ac || L.fc || L.ah)) { const a = accessory(L); head.getWorldScale(ws); a.scale.setScalar(1 / ws.x); a.position.y = .7 / ws.y; head.add(a) }
     let torso = null; model.traverse(o => { if (o.isBone && /^(torso|chest|spine2?)$/i.test(o.name) && !torso) torso = o });
     if (torso && (L.cl || L.sd)) { const ag = advBack(L); torso.getWorldScale(ws); ag.scale.setScalar(1 / ws.x); ag.position.y = .5 / ws.y; torso.add(ag) }

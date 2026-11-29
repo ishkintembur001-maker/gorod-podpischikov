@@ -1,6 +1,6 @@
 // «Мой дом изнутри» — жизнь жителя Города подписчиков
 import * as THREE from './three.js';
-import { makeHero, walk, play, tickHeroes, dispose } from './hero.js';
+import { makeHero, walk, play, tickHeroes, dispose, HAIRS, hairOf } from './hero.js';
 const P = parent, $ = id => document.getElementById(id);
 const GUEST = new URLSearchParams(location.search).get('guest'); let GL = null;
 const ME = () => P.ME, HOME = () => P.ME && P.ME.life, LIFE = () => GUEST ? GL : HOME();
@@ -539,25 +539,27 @@ function drawer() {
 }
 
 // ---------- образ ----------
-const LN = { g: 'Пол', sk: 'Кожа', hc: 'Цвет волос', hs: 'Причёска', sh: 'Цвет одежды', pa: 'Цвет брюк' };
+const LN = { g: 'Пол', hs: '💇 Причёска', hc: 'Цвет волос', fe: '😊 Лицо', ec: '👁 Цвет глаз', sk: 'Кожа', cv: '👕 Фасон одежды', sh: 'Цвет верха', pa: 'Цвет низа' };
+const NUMK = ['hs', 'cv', 'fe'], FEN = ['🙂 Улыбка', '😄 Радость', '😎 Крутой', '🥰 Милашка'], CVN = { m: ['Футболка и шорты', 'Футболка и брюки', 'Майка и брюки', 'Свободная футболка'], f: ['Футболка и шорты', 'Футболка и брюки'] };
+function lookUp(d) { if (!(d.hv >= 2)) { const h = d.hs | 0; d.cv = d.g === 'f' ? [0, 1, 0, 1, 0][h] || 0 : [0, 1, 2, 3, 1][h] || 0; d.hs = hairOf(d); d.hv = 2 } if (d.ec == null) d.ec = '#4a2a14'; if (d.fe == null) d.fe = 0; return d }
 const SLOTN = [['body', '🧍 Тело'], ['cs', '🎭 Скин'], ['ot', '👕 Одежда'], ['ac', '🧢 Голова'], ['fc', '🕶 Лицо'], ['bk', '🪽 Спина'], ['au', '✨ Аура'], ['fl', '🚩 Флаг'], ['ar', '🛡 Броня'], ['cw', '⚔️ Оружие']];
 let draft = null, LTAB = 'body';
 function lookDraw() {
   const V = CAT.lookv, W = CAT.wearc || {}, own = new Set([...((LIFE().wear) || []), ...(CAT.freew || [])]);
   let h = `<div class="ltabs">${SLOTN.map(([k, n]) => `<button data-lt="${k}" class="${LTAB === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-  if (LTAB === 'body') h += Object.keys(LN).map(k => `<div class="lr"><span>${LN[k]}</span><div>${V[k].map(v => k === 'g' ? `<button data-k="g" data-v="${v}" class="${draft.g === v ? 'on' : ''}">${v === 'm' ? 'Парень' : 'Девушка'}</button>` : k === 'hs' ? `<button data-k="hs" data-v="${v}" class="${draft.hs === v ? 'on' : ''}">${['Короткая', 'Длинная', 'Ёжик', 'Хвост', 'Ирокез'][v]}</button>` : `<i data-k="${k}" data-v="${v}" class="${draft[k] === v ? 'on' : ''}" style="background:${v}"></i>`).join('')}</div></div>`).join('');
+  if (LTAB === 'body') h += Object.keys(LN).filter(k => V[k] || k === 'cv').map(k => { const vals = k === 'cv' ? CVN[draft.g === 'f' ? 'f' : 'm'].map((_, i) => i) : V[k]; return `<div class="lr"><span>${LN[k]}</span><div>${vals.map(v => k === 'g' ? `<button data-k="g" data-v="${v}" class="${draft.g === v ? 'on' : ''}">${v === 'm' ? 'Парень' : 'Девушка'}</button>` : k === 'hs' ? `<button data-k="hs" data-v="${v}" class="${draft.hs === v ? 'on' : ''}">${(HAIRS[v] || [])[1] || v}</button>` : k === 'fe' ? `<button data-k="fe" data-v="${v}" class="${draft.fe === v ? 'on' : ''}">${FEN[v]}</button>` : k === 'cv' ? `<button data-k="cv" data-v="${v}" class="${(draft.cv | 0) === v ? 'on' : ''}">${CVN[draft.g === 'f' ? 'f' : 'm'][v]}</button>` : `<i data-k="${k}" data-v="${v}" class="${draft[k] === v ? 'on' : ''}" style="background:${v}"></i>`).join('')}</div></div>` }).join('');
   else { const items = Object.entries(W).filter(([, w]) => w[2] === LTAB);
     h += `<div class="wg">${LTAB !== 'ot' ? `<button class="wi ${!draft[LTAB] ? 'on' : ''}" data-w=""><em>🚫</em>Без${LTAB === 'ac' ? ' головного убора' : ''}</button>` : ''}${items.map(([k, w]) => { const o = own.has(k), on = draft[LTAB] === k || (LTAB === 'ot' && !draft.ot && k === 'casual'); return `<button class="wi ${on ? 'on' : ''} ${w[4] ? 'st' : ''}" data-w="${k}"><em>${w[0]}</em>${w[1]}<b>${o ? (on ? 'Надето' : 'Надеть') : w[4] ? w[4] + ' ⭐' : w[3].toLocaleString('ru') + ' 🪙'}</b></button>` }).join('')}</div>`;
     if (LTAB === 'ot') h += `<p class="hint">Цвет повседневной одежды меняется во вкладке «Тело»</p>` }
   $('lkb').innerHTML = h;
   document.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { LTAB = b.dataset.lt; lookDraw() });
-  document.querySelectorAll('#lkb [data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; draft[k] = k === 'hs' ? +b.dataset.v : b.dataset.v; rebuildHero(draft); lookDraw() });
+  document.querySelectorAll('#lkb [data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; draft[k] = NUMK.includes(k) ? +b.dataset.v : b.dataset.v; if (k === 'g' && draft.g === 'f' && draft.cv > 1) draft.cv = 0; rebuildHero(draft); lookDraw() });
   document.querySelectorAll('[data-w]').forEach(b => b.onclick = async () => { const k = b.dataset.w; if (!k) { draft[LTAB] = ''; rebuildHero(draft); lookDraw(); return } const w = W[k];
     if (own.has(k)) { draft[w[2]] = k === 'casual' ? '' : k; rebuildHero(draft); lookDraw(); return }
     if (w[4]) { P.buy('w_' + k); return }
     const j = await P.call('wear/buy', { k }); if (j && j.me) { draft[w[2]] = k; rebuildHero(draft); lookDraw(); P.HAP && P.HAP('medium') } });
 }
-$('lookb').onclick = () => { draft = { ...LIFE().look }; $('lk').classList.remove('hidden'); lookDraw() };
+$('lookb').onclick = () => { draft = lookUp({ ...LIFE().look }); $('lk').classList.remove('hidden'); lookDraw() };
 $('lksave').onclick = async () => { const j = await P.call('life/look', { look: draft }); $('lk').classList.add('hidden'); if (j && j.me) { rebuildHero(LIFE().look); P.postLook && P.postLook() } };
 $('lkx').onclick = () => { $('lk').classList.add('hidden'); rebuildHero(LIFE().look) };
 $('exit').onclick = () => P.closeLife && P.closeLife();
