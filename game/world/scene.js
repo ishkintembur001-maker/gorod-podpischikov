@@ -144,7 +144,19 @@ const PEOPLE=[
  {n:'gigolaev015',txt:'3 этажа · бассейн · флаг Осетии',c:9,r:6,set:{fl:3,roof:'brown',f:['pool']},flag:'os'},
  {n:'miss__skating',txt:'дом с флагом Узбекистана 🇺🇿',c:10,r:6,set:{fl:2,wall:'blue',roof:'blue',f:['flowers']},flag:'uz'},
  {n:'adia28401',txt:'особняк · бассейн · BMW',c:11,r:6,set:{fl:3,wall:'white',roof:'gray',f:['pool','garden']},carC:'#1c69d4'},
- {n:'monolit_zona_228',txt:'особняк в стиле самурая ⚔️',c:12,r:6,set:{fl:3,wall:'black',roof:'red',f:['garden']}}];
+ {n:'monolit_zona_228',txt:'особняк в стиле самурая ⚔️',c:12,r:6,set:{fl:3,wall:'black',roof:'red',f:['garden']}},
+ {n:'zaki.ya7200',txt:'розовый дом · флаг Таджикистана 🇹🇯',c:13,r:6,set:{fl:3,wall:'pink',roof:'pink',f:['flowers','garden']},flag:'tj'},
+ {n:'dauana63',txt:'дом — ждала 6 дней ⏳',c:14,r:6,set:{fl:2,roof:'green',f:['flowers']}},
+ {n:'unusss5',txt:'дом с флагом Чечни',c:25,r:6,set:{fl:2,roof:'green',f:['garden']},flag:'che'},
+ {n:'dio39343',txt:'розовый дом 💗',c:26,r:6,set:{fl:2,wall:'pink',roof:'pink',f:['flowers']}},
+ {n:'kamila70875',txt:'3 этажа 🏡',c:27,r:6,set:{fl:3,roof:'blue',f:['garden']}},
+ {n:'instacityone',txt:'свой дом в городе',c:28,r:6,set:{fl:2,roof:'brown',f:['garden']}},
+ {n:'cholponaybektash',txt:'дом для Азалии 🌸',c:29,r:6,set:{fl:2,wall:'pink',roof:'red',f:['flowers','garden']}},
+ {n:'liza_nishtun',txt:'огненный дом 🔥',c:30,r:6,set:{fl:2,wall:'orange',roof:'red',f:['flowers']}},
+ {n:'alan.77077',txt:'жёлтый дом как у Губки Боба 🍍',c:21,r:6,set:{fl:2,wall:'yellow',roof:'orange',f:['garden']}},
+ {n:'bendelianiguram949',txt:'особняк',c:22,r:6,set:{fl:3,wall:'white',roof:'gray',f:['garden','pool']}},
+ {n:'gulmiraosaeva55',txt:'дом с флагом Казахстана 🇰🇿',c:23,r:6,set:{fl:2,roof:'blue',f:['flowers']},flag:'kz'},
+ {n:'wedgvck',txt:'яркий дом 🏠',c:24,r:6,set:{fl:2,wall:'blue',roof:'red',f:['garden']}}];
 const SHOW=['ramazan__179','temburhan','kamila_vekua','sumaia09072015','baatyr6700','mekenovaanel','viktoriia97117','polli_2903','nurbekovnaii_','susedmichal'].map(n=>PEOPLE.find(p=>p.n===n));SHOW[2].txt='снова с нами! золотая крыша 👑';
 try{const j=await fetch('/api/res').then(r=>r.json());for(const x of (j.res||[]))if(!window.RESIDENTS.find(q=>q.n===x.n))window.RESIDENTS.push({n:x.n,g:'m',fl:1,z:'any',f:[],roof:'',wall:'',friend:'',an:{},cc:''})}catch(e){}
 for(const p of [...P23,...PEOPLE]){const r=window.RESIDENTS.find(q=>q.n===p.n);if(r)Object.assign(r,{an:{}},p.set);else window.RESIDENTS.push({n:p.n,g:'m',roof:'',wall:'',friend:'',an:{},cc:'',z:'any',...p.set})}
@@ -182,7 +194,7 @@ function mesh(geo,mat,x,y,z,grp){const m=new THREE.Mesh(geo,mat);m.position.set(
 function flagTex(k){return ctex(300,200,(c,w,h)=>{if(k==='tj'){c.fillStyle='#cc0000';c.fillRect(0,0,w,h*.29);c.fillStyle='#fff';c.fillRect(0,h*.29,w,h*.42);c.fillStyle='#006600';c.fillRect(0,h*.71,w,h*.29);c.fillStyle='#f8c300';c.beginPath();c.arc(w/2,h/2+8,16,Math.PI,0);c.fill();for(let i=0;i<7;i++){const a=Math.PI+.25+i*(Math.PI-.5)/6;c.beginPath();c.arc(w/2+Math.cos(a)*36,h/2+6+Math.sin(a)*26,5,0,7);c.fill()}}
   else if(k==='ty'){c.fillStyle='#0f6fc6';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.beginPath();c.moveTo(0,0);c.lineTo(w*.42,h/2-26);c.lineTo(w,h/2-26);c.lineTo(w,h/2+26);c.lineTo(w*.42,h/2+26);c.lineTo(0,h);c.lineTo(0,h-40);c.lineTo(w*.3,h/2);c.lineTo(0,40);c.fill();c.fillStyle='#ffd100';c.beginPath();c.moveTo(0,18);c.lineTo(w*.4,h/2-13);c.lineTo(w,h/2-13);c.lineTo(w,h/2+13);c.lineTo(w*.4,h/2+13);c.lineTo(0,h-18);c.lineTo(0,h-30);c.lineTo(w*.34,h/2);c.lineTo(0,30);c.fill()}
   else if(k==='uz'){c.fillStyle='#1eb5e6';c.fillRect(0,0,w,h/3);c.fillStyle='#fff';c.fillRect(0,h/3,w,h/3);c.fillStyle='#1eb53a';c.fillRect(0,2*h/3,w,h/3);c.fillStyle='#ce1126';c.fillRect(0,h/3-5,w,5);c.fillRect(0,2*h/3,w,5);c.fillStyle='#fff';c.beginPath();c.arc(48,34,22,0,7);c.fill();c.fillStyle='#1eb5e6';c.beginPath();c.arc(56,34,20,0,7);c.fill()}
-  else if(k==='ru'){c.fillStyle='#fff';c.fillRect(0,0,w,h/3);c.fillStyle='#0039a6';c.fillRect(0,h/3,w,h/3);c.fillStyle='#d52b1e';c.fillRect(0,2*h/3,w,h/3)}else if(k==='os'){c.fillStyle='#fff';c.fillRect(0,0,w,h/3);c.fillStyle='#d52b1e';c.fillRect(0,h/3,w,h/3);c.fillStyle='#f8c300';c.fillRect(0,2*h/3,w,h/3)}
+  else if(k==='ru'){c.fillStyle='#fff';c.fillRect(0,0,w,h/3);c.fillStyle='#0039a6';c.fillRect(0,h/3,w,h/3);c.fillStyle='#d52b1e';c.fillRect(0,2*h/3,w,h/3)}else if(k==='os'){c.fillStyle='#fff';c.fillRect(0,0,w,h/3);c.fillStyle='#d52b1e';c.fillRect(0,h/3,w,h/3);c.fillStyle='#f8c300';c.fillRect(0,2*h/3,w,h/3)}else if(k==='che'){c.fillStyle='#1e9e3a';c.fillRect(0,0,w,h*.6);c.fillStyle='#fff';c.fillRect(0,h*.6,w,h*.07);c.fillStyle='#d52b1e';c.fillRect(0,h*.67,w,h*.33);c.fillStyle='#fff';c.fillRect(0,0,w*.18,h);c.fillStyle='#c8a032';for(let y=8;y<h;y+=22){c.beginPath();c.arc(w*.09,y,7,0,7);c.fill()}}
   else if(k==='am'){c.fillStyle='#d90012';c.fillRect(0,0,w,h/3);c.fillStyle='#0033a0';c.fillRect(0,h/3,w,h/3);c.fillStyle='#f2a800';c.fillRect(0,2*h/3,w,h/3)}
   else if(k==='kz'){c.fillStyle='#00afca';c.fillRect(0,0,w,h);c.fillStyle='#fec50c';c.beginPath();c.arc(w/2,h/2-6,40,0,7);c.fill();c.fillRect(w/2-60,h/2+48,120,10)}
   else if(k==='tj'){c.fillStyle='#cc0000';c.fillRect(0,0,w,h*0.29);c.fillStyle='#fff';c.fillRect(0,h*0.29,w,h*0.42);c.fillStyle='#006600';c.fillRect(0,h*0.71,w,h*0.29);c.fillStyle='#f8c300';c.font='900 60px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('♛',w/2,h/2)}
@@ -426,7 +438,7 @@ const pT=ctex(1024,200,(c,w,h)=>{c.fillStyle='#e8433a';c.fillRect(0,0,w,h);c.fil
 {const sg=new THREE.Mesh(new THREE.PlaneGeometry(14,2.7),new THREE.MeshBasicMaterial({map:pT}));sg.position.set(PK.x-20,6.5,PK.z+36.3);scene.add(sg);for(const x of [-6.6,6.6])mesh(new THREE.BoxGeometry(0.4,7.8,0.4),MAT(0x2b2b2b),PK.x-20+x,3.9,PK.z+36.1)}
 // flags on embankment
 const F9=['kg','kz','dag','uz','ru','ing','az','am','tj'];const FL9=[];F9.forEach((k,i)=>{const a=-Math.PI*0.95+i/(F9.length-1)*Math.PI*1.9,x=XL-16+Math.cos(a)*11,z=EZ+Math.sin(a)*11;mesh(new THREE.CylinderGeometry(0.16,0.2,13,8),MAT(0xdddddd),x,6.5,z);const fg=new THREE.PlaneGeometry(4.2,2.8,10,4);const m=new THREE.Mesh(fg,new THREE.MeshLambertMaterial({map:flagTex(k),side:THREE.DoubleSide}));m.position.set(x+2.1,11.4,z);scene.add(m);FL9.push({m,base:fg.attributes.position.array.slice()})});
-const FNAME={kg:'🇰🇬 Кыргызстан',kz:'🇰🇿 Казахстан',dag:'Дагестан',os:'Осетия',uz:'🇺🇿 Узбекистан',ru:'🇷🇺 Россия',ing:'Ингушетия',az:'🇦🇿 Азербайджан',am:'🇦🇲 Армения',tj:'🇹🇯 Таджикистан'};
+const FNAME={kg:'🇰🇬 Кыргызстан',kz:'🇰🇿 Казахстан',dag:'Дагестан',os:'Осетия',che:'Чечня',uz:'🇺🇿 Узбекистан',ru:'🇷🇺 Россия',ing:'Ингушетия',az:'🇦🇿 Азербайджан',am:'🇦🇲 Армения',tj:'🇹🇯 Таджикистан'};
 
 // ===================== ИГРА: прогулка по городу =====================
 const QS=new URLSearchParams(location.search);window.__WMODE=QS.get('w')==='adv'?'adv':'work';const NICK=(QS.get('nick')||'').toLowerCase();
