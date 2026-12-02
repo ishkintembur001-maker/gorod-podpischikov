@@ -156,7 +156,27 @@ const PEOPLE=[
  {n:'alan.77077',txt:'жёлтый дом как у Губки Боба 🍍',c:21,r:6,set:{fl:2,wall:'yellow',roof:'orange',f:['garden']}},
  {n:'bendelianiguram949',txt:'особняк',c:22,r:6,set:{fl:3,wall:'white',roof:'gray',f:['garden','pool']}},
  {n:'gulmiraosaeva55',txt:'дом с флагом Казахстана 🇰🇿',c:23,r:6,set:{fl:2,roof:'blue',f:['flowers']},flag:'kz'},
- {n:'wedgvck',txt:'яркий дом 🏠',c:24,r:6,set:{fl:2,wall:'blue',roof:'red',f:['garden']}}];
+ {n:'wedgvck',txt:'яркий дом 🏠',c:24,r:6,set:{fl:2,wall:'blue',roof:'red',f:['garden']}},
+ {n:'suranbekovbajsal',txt:'чёрный дом · флаг Кыргызстана 🇰🇬',c:31,r:6,set:{fl:2,wall:'black',roof:'black',f:['garden']},flag:'kg'},
+ {n:'agahanov_judo',txt:'особняк чемпиона в стиле Хабиба 🥋 · флаг Дагестана',c:32,r:6,set:{fl:3,wall:'white',roof:'black',f:['garden']},flag:'dag',carC:'#111111'},
+ {n:'aiza57877',txt:'дом с флагом Кыргызстана 🇰🇬',c:33,r:6,set:{fl:2,roof:'red',f:['flowers']},flag:'kg'},
+ {n:'gulmirachybyldieva',txt:'уютный дом 🏡',c:34,r:6,set:{fl:2,roof:'green',f:['flowers','garden']}},
+ {n:'sofk.a300',txt:'дом с флагом России 🇷🇺',c:35,r:6,set:{fl:2,roof:'blue',f:['garden']},flag:'ru'},
+ {n:'azimovat95',txt:'розовый дом для Айданы 🩷 · флаг Кыргызстана',c:0,r:7,set:{fl:2,wall:'pink',roof:'pink',f:['flowers']},flag:'kg'},
+ {n:'akzholtoiasekovna',txt:'светлый дом',c:1,r:7,set:{fl:2,roof:'orange',f:['flowers']}},
+ {n:'ibragim__ps5_procat_ai',txt:'дом с флагом России 🇷🇺',c:2,r:7,set:{fl:2,roof:'red',f:['garden']},flag:'ru'},
+ {n:'maret31a',txt:'дом мечты ✨',c:3,r:7,set:{fl:2,wall:'blue',roof:'blue',f:['flowers']}},
+ {n:'amina_520_',txt:'розовый дом 💗',c:4,r:7,set:{fl:2,wall:'pink',roof:'red',f:['flowers','garden']}},
+ {n:'leon_semenduev',txt:'бассейн снаружи — бункер внутри 🛡',c:5,r:7,set:{fl:1,wall:'gray',roof:'gray',f:['pool']}},
+ {n:'kosmetika_mado.06',txt:'высокий дом — 3 этажа',c:6,r:7,set:{fl:3,roof:'brown',f:['garden']}},
+ {n:'alia556438',txt:'шоколадный дом 🍫 — просила 12 раз!',c:7,r:7,set:{fl:2,wall:'brown',roof:'brown',f:['flowers']}},
+ {n:'dinislam252525',txt:'дом — «где мой?» вот он! 🏠',c:8,r:7,set:{fl:2,roof:'red',f:['garden']}},
+ {n:'amir251105',txt:'дом с лошадью 🐴',c:9,r:7,set:{fl:2,roof:'green',f:['horses','garden'],an:{horse:1}}},
+ {n:'dauren_kudo2016',txt:'дом — ждал несколько дней ⏳',c:10,r:7,set:{fl:2,roof:'blue',f:['garden']}},
+ {n:'klaus.daniel21',txt:'высокий дом — 3 этажа',c:11,r:7,set:{fl:3,wall:'white',roof:'gray',f:['garden']}},
+ {n:'ensarmakhmudov',txt:'высокий дом — 3 этажа',c:12,r:7,set:{fl:3,roof:'red',f:['flowers']}},
+ {n:'hadidja7050',txt:'особняк с бассейном 🏝',c:13,r:7,set:{fl:3,wall:'white',roof:'blue',f:['pool','garden']}},
+ {n:'sa.bira7818',txt:'особняк · лошадь · бассейн 🐎',c:14,r:7,set:{fl:3,wall:'beige',roof:'brown',f:['pool','horses'],an:{horse:1}}}];
 const SHOW=['ramazan__179','temburhan','kamila_vekua','sumaia09072015','baatyr6700','mekenovaanel','viktoriia97117','polli_2903','nurbekovnaii_','susedmichal'].map(n=>PEOPLE.find(p=>p.n===n));SHOW[2].txt='снова с нами! золотая крыша 👑';
 try{const j=await fetch('/api/res').then(r=>r.json());for(const x of (j.res||[]))if(!window.RESIDENTS.find(q=>q.n===x.n))window.RESIDENTS.push({n:x.n,g:'m',fl:1,z:'any',f:[],roof:'',wall:'',friend:'',an:{},cc:''})}catch(e){}
 for(const p of [...P23,...PEOPLE]){const r=window.RESIDENTS.find(q=>q.n===p.n);if(r)Object.assign(r,{an:{}},p.set);else window.RESIDENTS.push({n:p.n,g:'m',roof:'',wall:'',friend:'',an:{},cc:'',z:'any',...p.set})}
@@ -1163,7 +1183,7 @@ ZONES.push(...(window.__STALLZ||[]));
   return S};
  let CUR=null,T0=0,BACK=null;window.__SHOWCAM=null;
  const end=()=>{if(!CUR)return;CUR=null;try{lightUp(false)}catch(e){}window.__SHOWCAM=null;cap.style.display='none';xb.style.display='none';if(BACK){ME.position.copy(BACK);ME.visible=true}parent.postMessage({t:'hap'},'*')};xb.onclick=end;
- let LB=null;const lightUp=on=>{if(on){LB=[];scene.traverse(o=>{if(o.isHemisphereLight||o.isAmbientLight||o.isDirectionalLight){LB.push([o,o.intensity]);o.intensity=Math.max(o.intensity,o.isDirectionalLight?1.2:1.8)}});try{RAIN.visible=false}catch(e){}}else if(LB){for(const [o,i] of LB)o.intensity=i;LB=null;try{RAIN.visible=WD&&WD.w==='rain'}catch(e){}}};window.__SHOW=k=>{const S=build(k);if(!S)return;lightUp(true);BACK=ME.position.clone();ME.visible=false;ME.position.set(S.g.position.x,0,S.g.position.z+30);CUR=S;T0=performance.now();cap.style.display='block';xb.style.display='block'};
+ let LB=null;const lightUp=on=>{if(on){LB=[];scene.traverse(o=>{if(o.isHemisphereLight||o.isAmbientLight||o.isDirectionalLight){LB.push([o,o.intensity]);o.intensity=Math.max(o.intensity,o.isDirectionalLight?1.2:1.8)}});try{RAIN.visible=false}catch(e){}}else if(LB){for(const [o,i] of LB)o.intensity=i;LB=null;try{RAIN.visible=!window.__VIDFOCUS&&WD&&WD.w==='rain'}catch(e){}}};window.__SHOW=k=>{const S=build(k);if(!S)return;lightUp(true);BACK=ME.position.clone();ME.visible=false;ME.position.set(S.g.position.x,0,S.g.position.z+30);CUR=S;T0=performance.now();cap.style.display='block';xb.style.display='block'};
  addEventListener('message',e=>{const d=e.data||{};if(d.t==='show')window.__SHOW(d.k)});
  setInterval(()=>{if(!CUR)return;const t=(performance.now()-T0)/1000;if(t>CUR.dur){end();return}for(const f of CUR.a)f(t);const [po,la]=CUR.cam(t),G=CUR.g.position;window.__SHOWCAM=[[G.x+po[0],po[1],G.z+po[2]],[G.x+la[0],la[1],G.z+la[2]]];let c='';for(const [a,s] of CUR.caps)if(t>=a)c=s;cap.textContent=c},33)}
 
@@ -1568,7 +1588,7 @@ const SEC={x:FORP.x-60,z:FORP.z+170};let SECF=false;
 // ===== ПОГОДА, ТУРНИРЫ, РЫНОК, КВЕСТ, ИВЕНТЫ, ТРАНСПОРТ =====
 let WD={};const wch=document.createElement('div');wch.id='wch';wch.style.cssText='position:fixed;left:10px;top:84px;z-index:3;background:rgba(30,20,70,.75);color:#fff;border-radius:11px;padding:4px 8px;font:800 10.5px -apple-system,sans-serif;backdrop-filter:blur(6px);max-width:34vw';document.body.appendChild(wch);
 const RAIN=(()=>{const N=1600,pos=new Float32Array(N*6);for(let i=0;i<N;i++){const x=(Math.random()-.5)*140,y=Math.random()*60,z=(Math.random()-.5)*140;pos.set([x,y,z,x+.15,y-1.6,z],i*6)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x9fc8ff,transparent:true,opacity:.55}));l.frustumCulled=false;l.visible=false;scene.add(l);return l})();
-function weatherApply(){const w=WD.w,h=WD.h;const W={sun:'☀️ Ясно',cloud:'☁️ Облачно',rain:'🌧 Дождь',fog:'🌫 Туман',snow:'❄️ Снег'}[w]||'☀️';const B=[];if(w==='rain')B.push('🎣 клюёт лучше');if(h>=6&&h<11)B.push('🍄 грибы и ягоды ×2');if(h>=22||h<5)B.push('🏚 ночью в заброшке больше находок');if(WD.fishOn)B.push('🏆 турнир рыбаков');if(WD.ev)B.push(WD.ev.k==='boss'?'👾 БОСС на площади!':'🧰 СУНДУК на площади!');wch.innerHTML=W+(B.length?'<br><small style="color:#ffd34d">'+B.join(' · ')+'</small>':'');
+function weatherApply(){const w=window.__VIDFOCUS?'sun':WD.w,h=WD.h;const W={sun:'☀️ Ясно',cloud:'☁️ Облачно',rain:'🌧 Дождь',fog:'🌫 Туман',snow:'❄️ Снег'}[w]||'☀️';const B=[];if(w==='rain')B.push('🎣 клюёт лучше');if(h>=6&&h<11)B.push('🍄 грибы и ягоды ×2');if(h>=22||h<5)B.push('🏚 ночью в заброшке больше находок');if(WD.fishOn)B.push('🏆 турнир рыбаков');if(WD.ev)B.push(WD.ev.k==='boss'?'👾 БОСС на площади!':'🧰 СУНДУК на площади!');wch.innerHTML=W+(B.length?'<br><small style="color:#ffd34d">'+B.join(' · ')+'</small>':'');
  RAIN.visible=w==='rain';SNOW.visible=w==='snow'||w==='cloud'||w==='fog';if(scene.fog&&scene.fog.density!==undefined){scene.fog.userData.d0=scene.fog.userData.d0||scene.fog.density;scene.fog.density=w==='fog'?scene.fog.userData.d0*3:scene.fog.userData.d0}}
 function rainTick(dt){if(!RAIN.visible)return;const a=RAIN.geometry.attributes.position.array;for(let i=0;i<a.length;i+=6){a[i+1]-=dt*38;a[i+4]-=dt*38;if(a[i+4]<0){a[i+1]+=60;a[i+4]+=60}}RAIN.geometry.attributes.position.needsUpdate=true;RAIN.position.set(ME.position.x,0,ME.position.z)}
 // табло
